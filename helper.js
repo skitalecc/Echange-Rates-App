@@ -1,1 +1,1 @@
-export const roundFiveDigits = (num) => parseFloat(num.toPrecision(10 ))
+export const roundFiveDigits = (num) => parseFloat(num.toPrecision(8 ))

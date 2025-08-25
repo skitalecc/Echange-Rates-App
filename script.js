@@ -1,4 +1,4 @@
-import {roundFiveDigits} from "./helper.js"
+import {roundFiveDigits} from './helper.js'
 
 const firstSelect = document.querySelector('[data-first-select]')
 const secondSelect = document.querySelector('[data-second-select]')
@@ -8,6 +8,7 @@ const firstInput = document.querySelector('[data-first-input]')
 const secondInput = document.querySelector('[data-second-input]')
 
 const BASE_URL = 'https://open.er-api.com/v6/latest'
+const POPULAR_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'RUB']
 const FIRST_DEFAULT_CURRENCY = 'USD'
 const SECOND_DEFAULT_CURRENCY = 'RUB'
 
@@ -36,8 +37,8 @@ swapBtn.addEventListener('click', () => {
 
 const updateExchangeRates = async () => {
     try {
-        const response = await fetch(`${BASE_URL}/${firstSelect.value}`);
-        const data = await response.json();
+        const response = await fetch(`${BASE_URL}/${firstSelect.value}`)
+        const data = await response.json()
 
         rates = data.rates
         renderInfo()
@@ -55,17 +56,48 @@ const renderInfo = () => {
 }
 
 const populateSelects = () => {
-    firstSelect.innerHTML = ''
-    secondSelect.innerHTML = ''
+    // firstSelect.innerHTML = ''
+    // secondSelect.innerHTML = ''
+    //
+    // for (const currency of Object.keys(rates)) {
+    //     firstSelect.innerHTML += `
+    //         <option value="${currency}" ${currency === FIRST_DEFAULT_CURRENCY ? 'selected' : ''}>${currency}</option>
+    //     `
+    //     secondSelect.innerHTML += `
+    //         <option value="${currency}" ${currency === SECOND_DEFAULT_CURRENCY ? 'selected' : ''}>${currency}</option>
+    //     `
+    // }
+    const all = Object.keys(rates).sort()
+    const popular = POPULAR_CURRENCIES.filter(c => all.includes(c))
+    const rest = all.filter(c => !popular.includes(c))
 
-    for (const currency of Object.keys(rates)) {
-        firstSelect.innerHTML += `
-            <option value="${currency}" ${currency === FIRST_DEFAULT_CURRENCY ? 'selected' : ''}>${currency}</option>
-        `
-        secondSelect.innerHTML += `
-            <option value="${currency}" ${currency === SECOND_DEFAULT_CURRENCY ? 'selected' : ''}>${currency}</option>
-        `
-    }
+    console.log(all,popular,rest)
+
+    const buildOptions = (selectedCode, list) =>
+        list.map(code => `<option value="${code}" ${code === selectedCode ? 'selected' : ''}>${code}</option>`).join('')
+
+    const firstPopular = buildOptions(FIRST_DEFAULT_CURRENCY, popular)
+    const firstRest = buildOptions(FIRST_DEFAULT_CURRENCY, rest)
+    const secondPopular = buildOptions(SECOND_DEFAULT_CURRENCY, popular)
+    const secondRest = buildOptions(SECOND_DEFAULT_CURRENCY, rest)
+
+    firstSelect.innerHTML = `
+        <optgroup label="Popular">
+            ${firstPopular}
+        </optgroup>
+        <optgroup label="Others">
+            ${firstRest}
+        </optgroup>
+    `
+    secondSelect.innerHTML = `
+        <optgroup label="Popular">
+            ${secondPopular}
+        </optgroup>
+        <optgroup label="Others">
+            ${secondRest}
+        </optgroup>
+    `
+
 }
 
 const getInitialRates = async () => {
